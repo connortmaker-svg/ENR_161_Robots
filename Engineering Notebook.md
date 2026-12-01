@@ -102,3 +102,7 @@ This is all the time spent on the project by myself (Connor). Inside this github
 | 11/17 | ~1 | Spent time tuning the PID values within the line following code to get a much smoother line out of the robot, currently semi-successful; Also created a quick inital test on throwing the black puck into the goal through brute force, that was massivly unsuccesful. |
 | 11/18 | ~1 | Created the intial document of the Engineering Notebook to fully fill out later. | 
 | 11/19 | ~2 | Fully flushed out the Engineering Notebook for Week 1 | 
+
+# 2.0 | Stuff for the week
+# 2.1 | Code for the week done
+# 2.2 | Personal Time Spent on Project for Week 2

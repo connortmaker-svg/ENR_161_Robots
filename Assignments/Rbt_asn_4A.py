@@ -16,7 +16,7 @@ def is_btn_press():
     is_black = False
     ColorSense = mbuild.quad_rgb_sensor.get_color_sta("R2",1)
     while ColorCount <= 2:
-        mbot2.drive_speed(50,-50)
+
         # Fixed a misspelling here colorsense to ColorSense plus a check for if the line state is true
         if ColorSense == "black" and not is_black:
             ColorCount += 1

@@ -9,18 +9,28 @@ def setup():
     cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
     cyberpi.display.show_label("B = STOP", 16, 0, 20, 1)
 
-left_m = "EM1"
-right_m = "EM2"
-
 @event.is_press('a')
 def main():
-    line_follow()
-    # mbot2.EM_set_speed(255, left_m) # Left Motor
-    # mbot2.EM_set_speed(-255, right_m) # Right Motor
+    # number of desired red lines to go over.
+    num_red_lines = 5
+
+    # Line Counter
+    red_line_count = 0
+    # While loop to count all the lines the robot runs over. 
+    while True:
+        line_color = mbuild.quad_rgb_sensor.get_color_sta("all", index = 1)
+        if line_color != "red":
+            line_follow()
+        elif line_color == "red":
+            red_line_count += 1
+            if red_line_count == num_red_lines:
+                stop()
+                cyberpi.display.show_label(f"Red Lines = {red_line_count}", 16, 0, 20, 3)
+                break
+            pass
 
 
 # STOP ALL FUNCTION
-@event.is_press('b')
 def stop():
     cyberpi.led.off()
     mbot2.EM_stop("all")

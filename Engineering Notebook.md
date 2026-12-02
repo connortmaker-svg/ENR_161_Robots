@@ -104,5 +104,150 @@ This is all the time spent on the project by myself (Connor). Inside this github
 | 11/19 | ~2 | Fully flushed out the Engineering Notebook for Week 1 | 
 
 # 2.0 | Stuff for the week
+
+This week had coinsided with the MCC thanksgiving break, so not as much content was created this week; but an emphasis on completing the tuning for the line following and how to play the game was completed. 
+
+
 # 2.1 | Code for the week done
-# 2.2 | Personal Time Spent on Project for Week 2
+
+A fully fleshed out the PID loop for line following and the robot runs extremly smooth around the course, with the correct time calculation for how long the loop must run. The following code is the fully built PID loop. 
+
+``` Python
+
+    def line_follow():
+    # Variables and Tuning parameters
+    base_power = 90.0  #Default speed when on a 'true' straight line
+    kp = 95.0 # proportional gain
+    ki = 0.0 # integral gain
+    kd = 2.6 # derivative gain
+
+    accumulated_integral = 0.0
+    previous_error = 0.0
+    last_seen_side = 1 # A value to rember if the line was seen to the left or the right via 
+
+    last_time = 0.0
+    # Main Line following loop
+    while True:
+        # This is to get the sensor reading from the line. 
+        line_state = mbuild.quad_rgb_sensor.get_line_sta("all", 1)
+
+        # Get th current time from the cyber pi. 
+        current_time = cyberpi.timer.get()
+        # Set the dt variable of the pid loop to the difference between the current time and last know time. 
+        dt = current_time - last_time
+        last_time = current_time
+
+        # Massive bang bang if the sensors loses the line by looking at the last know position
+        if line_state == 0 or str(line_state) in ("0", "0000"):
+            accumulated_integral = 0.0
+            line_error = 1.0 * last_seen_side
+            error_rate = 0.0
+        # Main Error calculation
+        else:
+            # Scaling down the error by 100 
+            line_error = mbuild.quad_rgb_sensor.get_offset_track(1) / 100.0
+            # This adds the accumulated error over time; 
+            # min and max functions prevent the number from growing infinitely large
+            accumulated_integral = max(-1.0, min(1.0, accumulated_integral + line_error * dt))
+            # Updates the last known position of the line.
+            if line_error > 0.05:
+                last_seen_side = 1
+            elif line_error < -0.05:
+                last_seen_side = -1
+            # Calculate how fast the Error is changing over time. 
+            error_rate = (line_error - previous_error) / dt
+
+
+        previous_error = line_error
+        # This is the calculation of the PID 
+        # P = kp * line_error
+        # I = ki * accumulated_integral
+        # D = kd * error_rate
+        steering_correction = (kp * line_error) + (ki * accumulated_integral) + (kd * error_rate)
+        # This sets the steering speed bounds 
+        total_steering_correction = max(-200.0, min(200.0, steering_correction))
+
+        # Applying the error to the speed of the motors
+        left_motor_power = base_power - total_steering_correction
+        right_motor_power = -(base_power + total_steering_correction)
+        mbot2.drive_power(left_motor_power, right_motor_power)
+```
+
+Also I have created a DEFAULT layout for the begining of each code file for the Mbot2. This helps in creating a more streamlined process when a new program must be written. Then inside the A and B event functions can be anynumber of different functions so that the process of adding code is optimal. 
+
+``` python
+import time 
+import event
+import cyberpi
+import mbot2
+import mbuild
+
+@event.start
+def setup():
+    cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
+    cyberpi.display.show_label("B = STOP", 16, 0, 20, 1)
+    cyberpi.display.show_label("JOY DOWN = STOP", 16, 0, 40, 2)
+
+def stop():
+    cyberpi.led.off()
+    mbot2.EM_stop("all")
+    cyberpi.stop_all()
+    
+@event.is_press('a')
+def main():
+    
+@event.is_press('b')
+def main2():
+```
+
+A universal STOP command is defined in this setup cdoe; which when setup within a WHILE True: statement, it can always check if the joystick has been pulled down or not, then break out of the while True loop when the user wants. 
+
+``` Python 
+    while True:
+        if mbuild.quad_rgb_sensor.get_color_sta("L1", 1) == "red":
+            break
+        if cyberpi.controller.is_press("down"):
+            break
+        time.sleep(0.02)
+    stop()
+```
+
+# 2.2 | Brainstorm of how the Game should be played. 
+
+- Starting Position: With the wheels of the bot on the center circle the bot will directly face one of the goals, the red one specifically. 
+
+- Scoring the Black Puck: From the starting position just drive sraight, accelerating the entire time, until the RGB sensor detects the solid black line. Upon which it will start decelerating right before (maually coded), then stop abruptly to fling the blakc puck forward before the gates can close for the first time. 
+
+- Scoring the Red Pucks: From the launching of the black Puck, the robot will turn 90 degrees to the left then proceed to line follow the black line around the course. The robot will take this course until it has detected on the outer sensors that it has gone over a blue line, then a red line, then another blue line. And then at the second blue line the robot will turn 90 degrees and switch to line following the blue line. And when it comes to the intersection of the black and blue line, it will turn 90 degrees towards the second red puck. After a time delay and the robot picks up the second red puck, it will drive straight to launch both the red pucks through the gate, waiting if the gate is down from the distance sensor. 
+
+- Scoring the blue pucks: Scoring the blue pucks follows the exact same process as the red pucks, with a few turns mirrored for the field. 
+
+- Finish game after the all pucks have been scored.
+
+# 2.3 | Personal Time Spent on Project for Week 2
+
+| Date | Hours Spent | What was done |
+| --- | --- | --- |
+| 11/22 | ~2 | Reccalculated the dt variable of the line following PID loop so it is accurate to the actual runtime of the code. | 
+| 11/29 | ~1 | Worked with someone to create a plugin for VS code to make uploading code to the Mbot2 a lot more streamlined. |
+| 12/1 | ~1 | Met with Partner for the project during class to look over what code was made, with plans for working on the robot; mainly due to a connection issue, on 12/2. 
+| 12/1 | ~1 | Brainstorming what sequence of events should happen to score the pucks into the goals and how the main game should be played. |
+| 12/1 | ~1 | Finished out Week 2s Engineering Notebook; and obtained a markdown to pdf plugin for Vscode. |
+
+# 2.4 | Reflection Questions for Week 2
+
+1: What is the status of the overall progress? What still needs to be accomplished?
+
+Answer(s): Currently the overall progress is alright; the line following is fully flushed out. And a rough total plan for how the final code file is thought out with a good idea about how the game is played. Currently we do not have functional code that manipulates the puck and looks for a goal opening. And a big thing is that asynchronus actions should be figured out for the robot so we can complete more than one action at a time, as well as figuring out how to utilize the onboard gyroscope that I believe is on there. 
+
+2: What subtask have you been working on this week and how is that going? What have you contributed to the code in the past week?.
+
+Answer(s): My two main focuses have been to tune the PID line following function and come up with the main game plan. Currently I have just contributed the extra edits that are needed for the line following program this week. 
+
+3: How has your team kept each other in the loop about your progress? Describe how well your team is functioning. 
+
+Answer(s): Currently we have kept communication to Discord as we work on things in parallel. So far we have semi-functioned as team due to us not meeting at the original agreed upon class time. 
+
+4: What are the goals for the upcoming week and what needs to be done to meet those goals?
+
+Answer(s): The current goal is to have the robot manipulating a puck and possibly scoring it within the correct goal. For this we need code that will run basic tasks such as "Turn x degrees" or "Drive x distance" as different functions so that they can be called in one file.

@@ -20,4 +20,3 @@ def main():
     
 @event.is_press('b')
 def main2():
-    

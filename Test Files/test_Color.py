@@ -20,7 +20,7 @@ def main():
      
 
 @event.recieve("Get Colors")
-def get_Colors()
+def get_Colors():
     while True:
         # Display the Different Colors while running
         cyberpi.display.show_label("\n".join(read_rgb_colors()), 12, 0, 0, 0)

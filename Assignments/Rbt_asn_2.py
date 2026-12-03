@@ -26,11 +26,12 @@ def main2():
 def stop_on_color():
     mbot2.drive_speed(50,50)
     while True:
-        if mbuild.quad_rgb_sensor.get_color_sta("L1", 1) == "red":
+        if mbuild.quad_rgb_sensor.get_color_sta("str", 2) == "red":
             break
         if cyberpi.controller.is_press("down"):
             break
         time.sleep(0.02)
+    
     stop()
 
 def stop_25cm_from_obstacle():

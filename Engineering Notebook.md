@@ -251,3 +251,17 @@ Answer(s): Currently we have kept communication to Discord as we work on things 
 4: What are the goals for the upcoming week and what needs to be done to meet those goals?
 
 Answer(s): The current goal is to have the robot manipulating a puck and possibly scoring it within the correct goal. For this we need code that will run basic tasks such as "Turn x degrees" or "Drive x distance" as different functions so that they can be called in one file.
+
+
+
+# 3.5 | What we are doing 
+
+Connor 
+    - Linefollowing with other color states
+    - Gyroscope PID loop when turning.
+    - 3D print shovel 
+
+Jalal
+    - Plan with preset functions.
+    - Acceleration and decceleration at full speed (add in x distance to travel)
+    - finalize shooting black puck

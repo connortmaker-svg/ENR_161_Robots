@@ -12,23 +12,15 @@ def read_rgb_colors():
 
 @event.start
 def setup():
+    cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
     
 @event.is_press('a')
 def main():
-    cyberpi.broadcast("Get Colors")
-    cyberpi.broadcast("Drive Forwards")
-     
-
-@event.recieve("Get Colors")
+    get_Colors()
+    
 def get_Colors():
     while True:
         # Display the Different Colors while running
         cyberpi.display.show_label("\n".join(read_rgb_colors()), 12, 0, 0, 0)
         # A delay for the values to update as fast as possible with the sensor.
         time.sleep(0.2)
-
-@event.recieve("Drive Fowards")
-def drive_forwards():
-    while True:
-        mbot2.forward(40, 1)
-        time.sleep(0.05)

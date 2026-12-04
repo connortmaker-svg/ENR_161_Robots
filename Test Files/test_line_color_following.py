@@ -21,11 +21,8 @@ right_m = "EM2"
 @event.is_press('a')
 def main():
     time.sleep(2.0)
-    line_follow_black(["white", "black", "black", "red"])
-    cyberpi.mbot2.turn(90, speed=50)
-    line_follow_red(["black", "black", "black", "black"])
-    cyberpi.mbot2.turn(90, speed=50)
-    line_follow_black()
+    line_follow_black(["red", "black", "black", "red"])
+    stop()
 
 # STOP ALL FUNCTION
 @event.is_press('b')
@@ -40,7 +37,7 @@ def line_follow_black(stop_pattern=None):
     mbuild.quad_rgb_sensor.set_led("white", 1)
 
     # Variables and Tuning parameters
-    base_power = 90.0  #Default speed when on a 'true' straight line
+    base_power = 45.0  #Default speed when on a 'true' straight line
     kp = 95.0 # proportional gain
     ki = 0.0 # integral gain
     kd = 2.6 # derivative gain
@@ -105,7 +102,7 @@ def line_follow_red(stop_pattern=None):
     mbuild.quad_rgb_sensor.set_led("blue", 1)
   
     # Variables and Tuning parameters
-    base_power = 90.0  #Default speed when on a 'true' straight line
+    base_power = 45.0  #Default speed when on a 'true' straight line
     kp = 95.0 # proportional gain
     ki = 0.0 # integral gain
     kd = 2.6 # derivative gain
@@ -170,7 +167,7 @@ def line_follow_blue(stop_pattern=None):
     mbuild.quad_rgb_sensor.set_led("red", 1)
 
     # Variables and Tuning parameters
-    base_power = 90.0  #Default speed when on a 'true' straight line
+    base_power = 45.0  #Default speed when on a 'true' straight line
     kp = 95.0 # proportional gain
     ki = 0.0 # integral gain
     kd = 2.6 # derivative gain

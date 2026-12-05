@@ -3,6 +3,7 @@ import event
 import cyberpi
 import mbot2
 import mbuild
+import math
 
 @event.start
 def setup():
@@ -14,6 +15,8 @@ right_m = "EM2"
 
 @event.is_press('a')
 def main():
+    go_straight(24, 50)
+    turn(90, 50)
     line_follow()
     # mbot2.EM_set_speed(255, left_m) # Left Motor
     # mbot2.EM_set_speed(-255, right_m) # Right Motor
@@ -28,10 +31,10 @@ def stop():
 
 def line_follow():
     # Variables and Tuning parameters
-    base_power = 45.0  #Default speed when on a 'true' straight line
-    kp = 40.0 # proportional gain
-    ki = 0.0 # integral gain
-    kd = 0.0 # derivative gain
+    base_power = 90.0  #Default speed when on a 'true' straight line
+    kp = 95.0 # proportional gain
+    ki = 1.0 # integral gain
+    kd = 2.6 # derivative gain
 
     accumulated_integral = 0.0
     previous_error = 0.0
@@ -83,3 +86,28 @@ def line_follow():
         left_motor_power = base_power - total_steering_correction
         right_motor_power = -(base_power + total_steering_correction)
         mbot2.drive_power(left_motor_power, right_motor_power)
+
+
+def go_straight(distance, rpm):
+    d_w = 6.45
+    circumference = math.pi * d_w
+    t = (60* distance)/ (rpm * circumference)
+
+    mbot2.EM_set_speed(rpm, "EM1")
+    mbot2.EM_set_speed(-rpm, "EM2")
+    time.sleep(t)
+
+    mbot2.EM_set_speed(0, "EM1")
+    mbot2.EM_set_speed(0, "EM2")
+
+def turn(angle, rpm):
+    wheelbase = 11.95
+    d_w = 6.45
+    t = (wheelbase * abs(angle)) / (6 * rpm * d_w)
+
+    speed = rpm if angle > 0  else -rpm
+    mbot2.EM_set_speed(speed, "EM1")
+    mbot2.EM_set_speed(speed, "EM2")
+    time.sleep(t)
+    mbot2.EM_set_speed(0, "EM1")
+    mbot2.EM_set_speed(0, "EM2")

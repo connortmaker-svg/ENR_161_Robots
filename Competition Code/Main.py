@@ -11,28 +11,51 @@ WHEELBASE = 11.95
 WHEEL_CIRC = D_W * math.pi
 MAX_RPM = 200.0
 
+# The Max speed That the robot can handle
+MAX_SPEED = 90
+
+DIST_FROM_GOAL = 40 # Currently a guess
+DIST_TO_GOAL = 20 # also a guess
+
 # Distance from edge of center circle to line follow = 23.495
 # Distance from Center point on board to Center of puck along line is 5.985 + 78.74cm
+# Distance from puck to centerline is 5.985 + 30.48cm
+dist_1 = 78.74 + 5.985 + 5.985 + 30.48
+dist_2 = 30.48 + 5.985 + 5.985 + 157.48 + 5.985 + 5.985 + 60.96 + 5.985
 
 @event.start
 def setup():
     cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
     cyberpi.display.show_label("B = STOP", 16, 0, 20, 1)
 
+
 @event.is_press('a')
 def main():
     time.sleep(1.00)
-    go_straight(23.496, 50)
-    turn(90, 50)
+    mbot2.motor_set(80, "M1")
+    # Start the Run herel
+    go_straight(23.496, 90)
+    turn(90)
     line_follow_distance(87.425)
-    turn(86.30, 50)
+    turn(86.30)
     go_straight(110.022, 90)
-    turn(41.3, 50)
-    line_follow_distance(87.425)
-    hard_brake(31.334)
-    turn(136.6, 50)
+    turn(41.3)
+    line_follow_distance(dist_1)
+    turn(-90)
+    score_puck(80, 90)
+    turn(180)
     see_line(40)
-    
+    turn(-90)
+    line_follow_distance(dist_2)
+    turn(180)
+    line_follow_distance(30.48)
+    turn(90)
+    score_puck(80, 90)
+    turn(180)
+    go_straight(172.72, 90)
+    score_puck(50)
+
+
 # STOP ALL FUNCTION
 @event.is_press('b')
 def stop():
@@ -44,12 +67,13 @@ def go_straight(distance, rpm):
     circumference = math.pi * D_W
     t = (60* distance)/ (rpm * circumference)
 
-    mbot2.EM_set_speed((rpm/4), "EM1")
-    mbot2.EM_set_speed((-rpm/4), "EM2")
-    mbot2.EM_set_speed((rpm/2), "EM1")
-    mbot2.EM_set_speed((-rpm/2), "EM2")
-    mbot2.EM_set_speed((rpm*.75), "EM1")
-    mbot2.EM_set_speed((-rpm*.75), "EM2")
+    # acceleration
+    while rpm < MAX_SPEED:
+        mbot2.EM_set_speed(rpm, "EM1")
+        mbot2.EM_set_speed(-rpm, "EM2")
+        speed *= 1.25
+        time.sleep(0.05) 
+
     mbot2.EM_set_speed(rpm, "EM1")
     mbot2.EM_set_speed(-rpm, "EM2")
     time.sleep(t)
@@ -57,7 +81,8 @@ def go_straight(distance, rpm):
     # Stop the motors when exiting the loop
     mbot2.EM_stop("all")
 
-def turn(angle, rpm):
+def turn(angle):
+    rpm = 50
     t = (WHEELBASE * abs(angle)) / (6 * rpm * D_W)
     speed = rpm if angle > 0  else -rpm
 
@@ -147,19 +172,20 @@ def line_follow_distance(distance):
 
 def hard_brake(forward_dist):
     go_straight(forward_dist, 125)
-    mbot2.EM_set_speed(120, "EM1")
-    mbot2.EM_set_speed(-120, "EM2")
-    mbot2.EM_set_speed(100, "EM1")
-    mbot2.EM_set_speed(-100, "EM2")
-    mbot2.EM_set_speed(75, "EM1")
-    mbot2.EM_set_speed(-75, "EM2")
-    mbot2.EM_set_speed(50, "EM1")
-    mbot2.EM_set_speed(-50, "EM2")
+    speed = 125
+    # Deacceleration
+    while speed > 5:
+        mbot2.EM_set_speed(speed, "EM1")
+        mbot2.EM_set_speed(-speed, "EM2")
+        speed *= 0.85
+        time.sleep(0.05) 
+
     mbot2.EM_set_speed(0, "EM1")
     mbot2.EM_set_speed(0, "EM2")
 
 def see_line(rpm):
     # find out the current state of the rgb sensor
+    
     state = mbuild.quad_rgb_sensor.get_line_sta(1)
     
     # check if all four quad RGB probes see a black line
@@ -169,3 +195,28 @@ def see_line(rpm):
     else: 
         mbot2.EM_set_speed(rpm, "EM1")
         mbot2.EM_set_speed(-rpm, "EM2")
+
+def score_puck(speed, motor_deg):
+    deg_per_sec = 331.797 #calcualted from video
+
+    # checking which direction to spin
+    if motor_deg < 0:
+        speed = -speed
+
+    # how long to wait until motor stops
+    run_t = abs(motor_deg) / deg_per_sec
+
+    mbot2.EM_set_speed(50, "EM1")
+    mbot2.EM_set_speed(-50, "EM2")
+    while True:
+        distance = mbuild.ultrasonic2.get(1)
+        if 0 < distance <= DIST_FROM_GOAL:
+            break
+        time.sleep(0.02)
+
+    mbot2.EM_stop("all")
+    mbot2.motor_set(speed, "M1")
+    time.sleep(run_t)
+    mbot2.motor_set(-speed, "M1")
+    time.sleep(run_t)
+    mbot2.motor_set(0, "M1")

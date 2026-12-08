@@ -16,9 +16,6 @@ def setup():
     cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
     cyberpi.display.show_label("B = STOP", 16, 0, 20, 1)
 
-left_m = "EM1"
-right_m = "EM2"
-
 @event.is_press('a')
 def main():
     time.sleep(1.00)
@@ -30,7 +27,6 @@ def main():
     see_line(40)
     turn(-90, 50)
     line_follow_distance(16)
-
 
 # STOP ALL FUNCTION
 @event.is_press('b')

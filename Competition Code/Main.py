@@ -11,6 +11,9 @@ WHEELBASE = 11.95
 WHEEL_CIRC = D_W * math.pi
 MAX_RPM = 200.0
 
+# Distance from edge of center circle to line follow = 23.495
+# Distance from Center point on board to Center of puck along line is 5.985 + 78.74cm
+
 @event.start
 def setup():
     cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
@@ -19,15 +22,17 @@ def setup():
 @event.is_press('a')
 def main():
     time.sleep(1.00)
-    go_straight(24, 50)
+    go_straight(23.496, 50)
     turn(90, 50)
-    line_follow_distance(66)
-    hard_brake(25)
-    turn(130, 50)
+    line_follow_distance(87.425)
+    turn(86.30, 50)
+    go_straight(110.022, 90)
+    turn(41.3, 50)
+    line_follow_distance(87.425)
+    hard_brake(31.334)
+    turn(136.6, 50)
     see_line(40)
-    turn(-90, 50)
-    line_follow_distance(16)
-
+    
 # STOP ALL FUNCTION
 @event.is_press('b')
 def stop():
@@ -39,6 +44,12 @@ def go_straight(distance, rpm):
     circumference = math.pi * D_W
     t = (60* distance)/ (rpm * circumference)
 
+    mbot2.EM_set_speed((rpm/4), "EM1")
+    mbot2.EM_set_speed((-rpm/4), "EM2")
+    mbot2.EM_set_speed((rpm/2), "EM1")
+    mbot2.EM_set_speed((-rpm/2), "EM2")
+    mbot2.EM_set_speed((rpm*.75), "EM1")
+    mbot2.EM_set_speed((-rpm*.75), "EM2")
     mbot2.EM_set_speed(rpm, "EM1")
     mbot2.EM_set_speed(-rpm, "EM2")
     time.sleep(t)
@@ -136,6 +147,14 @@ def line_follow_distance(distance):
 
 def hard_brake(forward_dist):
     go_straight(forward_dist, 125)
+    mbot2.EM_set_speed(120, "EM1")
+    mbot2.EM_set_speed(-120, "EM2")
+    mbot2.EM_set_speed(100, "EM1")
+    mbot2.EM_set_speed(-100, "EM2")
+    mbot2.EM_set_speed(75, "EM1")
+    mbot2.EM_set_speed(-75, "EM2")
+    mbot2.EM_set_speed(50, "EM1")
+    mbot2.EM_set_speed(-50, "EM2")
     mbot2.EM_set_speed(0, "EM1")
     mbot2.EM_set_speed(0, "EM2")
 

@@ -265,3 +265,14 @@ Jalal
     - Plan with preset functions.
     - Acceleration and decceleration at full speed (add in x distance to travel)
     - finalize shooting black puck
+
+
+# 3.3 | Personal Time Spent on Project for Week 2
+
+| Date | Hours Spent | What was done |
+| --- | --- | --- |
+| 12/3 | ~2 | Worked on multithreading to attempt to run multiple pid loops while the robot was running|
+| 12/3 | ~2 | Multithreading did not work; so I attempted to run case checking for different lines and intersections
+| 12/4 | ~3 | Case checking the intersections failed to work at speed so went to work on adding in functions for turning, going straight, and line following x distance. 
+| 12/7 | DID THINGS
+| 12/8 | line following with distance, turning function, hard brake functions, seeing line function

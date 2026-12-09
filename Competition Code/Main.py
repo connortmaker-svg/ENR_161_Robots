@@ -31,8 +31,8 @@ def setup():
 
 @event.is_press('a')
 def main():
+    
     time.sleep(1.00)
-    mbot2.motor_set(80, "M1")
     # Start the Run herel
     go_straight(23.496, 90)
     turn(90)
@@ -197,6 +197,8 @@ def see_line(rpm):
         mbot2.EM_set_speed(-rpm, "EM2")
 
 def score_puck(speed, motor_deg):
+# JUST DRIVE STRAIGHT FOR THIS NOT ALOT ACTUALLY NEEDS TO HAPPEN
+    
     deg_per_sec = 331.797 #calcualted from video
 
     # checking which direction to spin

@@ -41,19 +41,13 @@ def main():
     go_straight(110.022, 90)
     turn(41.3)
     line_follow_distance(dist_1)
-    turn(-90)
-    score_puck(80, 90)
-    turn(180)
-    see_line(40)
-    turn(-90)
+    score_puck(-90, -90)
     line_follow_distance(dist_2)
     turn(180)
     line_follow_distance(30.48)
-    turn(90)
-    score_puck(80, 90)
-    turn(180)
+    score_puck(90, 90)
     go_straight(172.72, 90)
-    score_puck(50)
+    score_puck(0,0)
 
 
 # STOP ALL FUNCTION
@@ -64,19 +58,22 @@ def stop():
     cyberpi.stop_all()
 
 def go_straight(distance, rpm):
-    circumference = math.pi * D_W
-    t = (60* distance)/ (rpm * circumference)
+    direction = 1 if distance >= 0 else -1
+    remain_dist = abs(distance)
+    speed = min(35, rpm)
 
     # acceleration
-    while rpm < MAX_SPEED:
-        mbot2.EM_set_speed(rpm, "EM1")
-        mbot2.EM_set_speed(-rpm, "EM2")
-        speed *= 1.25
+    while speed < rpm and remain_dist > 0:
+        mbot2.EM_set_speed(direction * speed, "EM1")
+        mbot2.EM_set_speed(-direction * speed, "EM2")
         time.sleep(0.05) 
+        remain_dist -= (speed / 60) * WHEEL_CIRC * 0.05
+        speed *= 1.25
 
-    mbot2.EM_set_speed(rpm, "EM1")
-    mbot2.EM_set_speed(-rpm, "EM2")
-    time.sleep(t)
+    if remain_dist > 0:
+        mbot2.EM_set_speed(direction * rpm, "EM1")
+        mbot2.EM_set_speed(-direction * rpm, "EM2")
+        time.sleep((60* remain_dist)/ (rpm * WHEEL_CIRC))
 
     # Stop the motors when exiting the loop
     mbot2.EM_stop("all")
@@ -210,29 +207,26 @@ def see_line(rpm):
         mbot2.EM_set_speed(rpm, "EM1")
         mbot2.EM_set_speed(-rpm, "EM2")
 
-def score_puck(speed, motor_deg):
-# JUST DRIVE STRAIGHT FOR THIS NOT ALOT ACTUALLY NEEDS TO HAPPEN
-    
-    deg_per_sec = 331.797 #calcualted from video
+def score_puck(turn_1, turn_2):
+    # Turn into the goal scoring
+    if turn_1 != 0:
+        turn(turn_1)
+    go_straight(19.64, 40)
 
-    # checking which direction to spin
-    if motor_deg < 0:
-        speed = -speed
+    # wait until the gate is open
+    while mbuild.ultrasonic2.get(1) <= DIST_TO_GOAL:
+        time.sleep(0.05)
 
-    # how long to wait until motor stops
-    run_t = abs(motor_deg) / deg_per_sec
+    # Drive into and away from goal
+    go_straight(15, 40)
+    go_straight(-15, 40)
 
-    mbot2.EM_set_speed(50, "EM1")
-    mbot2.EM_set_speed(-50, "EM2")
-    while True:
-        distance = mbuild.ultrasonic2.get(1)
-        if 0 < distance <= DIST_FROM_GOAL:
-            break
-        time.sleep(0.02)
+    # Turn around
+    turn(180)
 
-    mbot2.EM_stop("all")
-    mbot2.motor_set(speed, "M1")
-    time.sleep(run_t)
-    mbot2.motor_set(-speed, "M1")
-    time.sleep(run_t)
-    mbot2.motor_set(0, "M1")
+    # Go back to line
+    go_straight(19.64, 40)
+
+    # Turn onto line.
+    if turn_2 != 0:
+        turn(turn_2) 

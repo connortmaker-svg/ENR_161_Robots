@@ -99,16 +99,20 @@ def line_follow_distance(distance):
     mbot2.EM_reset_angle("all")
 
     # Variables and Tuning parameters
-    base_power = 90.0  #Default speed when on a 'true' straight line
+    target_power = 90.0  #Default speed when on a 'true' straight line
+    start_power = 30.0 # starting slow speed
+    ramp_time = 0.5 # amount of time to get to full speed
+
     kp = 95.0 # proportional gain
     ki = 1.0 # integral gain
     kd = 2.6 # derivative gain
 
     accumulated_integral = 0.0
-    previous_error = 0.0
+    previous_error = None # changed from 0 to prevent massive derivative spikes
     last_seen_side = 1 # A value to rember if the line was seen to the left or the right via 
 
-    last_time = cyberpi.timer.get()
+    start_time = cyberpi.timer.get() # adding the absolute time that the loop started at.
+    last_time = start_time
     # Main Line following loop
     while True:
         # Checking if what angle both of the motors are at
@@ -132,6 +136,10 @@ def line_follow_distance(distance):
             dt = 0.001
         last_time = current_time
 
+        # Smoothly ramping from start power to target power
+        ramp_ratio = min(1.0, (current_time - start_time)/ramp_time)
+        base_power = start_power + (target_power - start_power) * ramp_ratio
+
         # Massive bang bang if the sensors loses the line by looking at the last know position
         if line_state == 0 or str(line_state) in ("0", "0000"):
             accumulated_integral = 0.0
@@ -150,15 +158,21 @@ def line_follow_distance(distance):
             elif line_error < -0.05:
                 last_seen_side = -1
             # Calculate how fast the Error is changing over time. 
-            error_rate = (line_error - previous_error) / dt
-
+            # error_rate = (line_error - previous_error) / dt
+            if previous_error == None:
+                error_rate = 0
+            else:
+                error_rate = (line_error - previous_error) / dt
 
         previous_error = line_error
         # This is the calculation of the PID 
         # P = kp * line_error
         # I = ki * accumulated_integral
         # D = kd * error_rate
-        steering_correction = (kp * line_error) + (ki * accumulated_integral) + (kd * error_rate)
+
+        # Scale the steering to the ramp speed so it does not slamm 100% power off the gate
+        scale = base_power / target_power
+        steering_correction = scale * ((kp * line_error) + (ki * accumulated_integral) + (kd * error_rate))
         # This sets the steering speed bounds 
         total_steering_correction = max(-200.0, min(200.0, steering_correction))
 

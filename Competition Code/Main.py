@@ -9,10 +9,10 @@ import math
 D_W = 6.45
 WHEELBASE = 11.95
 WHEEL_CIRC = D_W * math.pi
-MAX_RPM = 200.0
+MAX_RPM = 60
 
 # The Max speed That the robot can handle
-MAX_SPEED = 90
+MAX_SPEED = 45
 
 DIST_FROM_GOAL = 40 # Currently a guess
 DIST_TO_GOAL = 20 # also a guess
@@ -34,11 +34,11 @@ def main():
     
     time.sleep(1.00)
     # Start the Run herel
-    go_straight(23.496, 90)
+    go_straight(23.496, 40)
     turn(90)
     line_follow_distance(87.425)
     turn(86.30)
-    go_straight(110.022, 90)
+    go_straight(110.022, 40)
     turn(41.3)
     line_follow_distance(dist_1)
     score_puck(-90, -90)
@@ -78,7 +78,7 @@ def go_straight(distance, rpm):
     # Stop the motors when exiting the loop
     mbot2.EM_stop("all")
 
-def turn(angle):
+def turn(angle):  
     rpm = 50
     t = (WHEELBASE * abs(angle)) / (6 * rpm * D_W)
     speed = rpm if angle > 0  else -rpm
@@ -96,11 +96,11 @@ def line_follow_distance(distance):
     mbot2.EM_reset_angle("all")
 
     # Variables and Tuning parameters
-    target_power = 90.0  #Default speed when on a 'true' straight line
+    target_power = 40  #Default speed when on a 'true' straight line
     start_power = 30.0 # starting slow speed
     ramp_time = 0.5 # amount of time to get to full speed
 
-    kp = 95.0 # proportional gain
+    kp = 35.0 # proportional gain
     ki = 1.0 # integral gain
     kd = 2.6 # derivative gain
 
@@ -217,9 +217,9 @@ def score_puck(turn_1, turn_2):
     while mbuild.ultrasonic2.get(1) <= DIST_TO_GOAL:
         time.sleep(0.05)
 
-    # Drive into and away from goal
-    go_straight(15, 40)
-    go_straight(-15, 40)
+    # # Drive into and away from goal
+    # go_straight(15, 40)
+    # go_straight(-15, 40)
 
     # Turn around
     turn(180)

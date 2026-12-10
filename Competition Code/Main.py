@@ -17,6 +17,8 @@ MAX_SPEED = 45
 DIST_FROM_GOAL = 40 # Currently a guess
 DIST_TO_GOAL = 20 # also a guess
 
+APPROACH_DIST = 19.64 # The Distance for the bot to travel until right infront of goal. 
+
 # Distance from edge of center circle to line follow = 23.495
 # Distance from Center point on board to Center of puck along line is 5.985 + 78.74cm
 # Distance from puck to centerline is 5.985 + 30.48cm
@@ -239,51 +241,33 @@ def line_follow_distance(distance):
     # Stop the motors when exiting the loop
     mbot2.EM_stop("all")
 
-def hard_brake(forward_dist):
-    go_straight(forward_dist, 125)
-    speed = 125
-    # Deacceleration
-    while speed > 5:
-        mbot2.EM_set_speed(speed, "EM1")
-        mbot2.EM_set_speed(-speed, "EM2")
-        speed *= 0.85
-        time.sleep(0.05) 
-
-    mbot2.EM_set_speed(0, "EM1")
-    mbot2.EM_set_speed(0, "EM2")
-
-def see_line(rpm):
-    # find out the current state of the rgb sensor
-    
-    state = mbuild.quad_rgb_sensor.get_line_sta(1)
-    
-    # check if all four quad RGB probes see a black line
-    # if not set them to a speed.
-    if state == 0:
-        mbot2.EM_stop("all")
-    else: 
-        mbot2.EM_set_speed(rpm, "EM1")
-        mbot2.EM_set_speed(-rpm, "EM2")
-
 def score_puck(turn_1, turn_2):
     # Turn into the goal scoring
     if turn_1 != 0:
         turn(turn_1)
-    go_straight(19.64, 40)
+
+    go_straight(APPROACH_DIST, 40)
 
     # wait until the gate is open
-    while mbuild.ultrasonic2.get(1) <= DIST_TO_GOAL:
+    open_count = 0
+    while open_count < 3:
+        if mbuild.ultrasonic2.get(1) > DIST_FROM_GOAL:
+            open_count += 1
+        else:
+            open_count = 0
         time.sleep(0.05)
 
     # # Drive into and away from goal
     go_straight(15, 40)
+    # Delay
+    time.sleep(0.1)
     go_straight(-15, 40)
 
     # Turn around
     turn(180)
 
     # Go back to line
-    go_straight(19.64, 40)
+    go_straight(APPROACH_DIST, 40)
 
     # Turn onto line.
     if turn_2 != 0:

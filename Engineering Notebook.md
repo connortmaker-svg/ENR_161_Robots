@@ -448,3 +448,6 @@ Answer(s): Currently it has been purley over discord with communication. The wor
 4. What is the expectation for the competition. What still needs to be accomplished?
 
 Answer(s): Current Expectations are to have the entire game done for maximum points. Currently just rigours testing is needed.
+
+| 12/10 | 2 hours | During class; attempted PID loop control and trying to figrue out what can be done to attempt a run.
+| 12/10 | 1.5 hours | Finally figured out PID loop for the GYRO, applied and tested; Working on fixing the scoring of the puck. 

@@ -22,9 +22,9 @@ APPROACH_DIST = 19.64 # The Distance for the bot to travel until right infront o
 # Distance from edge of center circle to line follow = 23.495
 # Distance from Center point on board to Center of puck along line is 5.985 + 78.74cm
 # Distance from puck to centerline is 5.985 + 30.48cm
-dist_1 = 31.427 + 5.985 + 5.985 + 30.48 # 78.74
+dist_1 = 31.427 + 5.985 + 5.985 + 30.48
 dist_2 = 30.48 + 5.985 + 5.985 + 157.48 + 5.985 + 5.985 + 60.96 + 5.985
-
+loop_dist = 157.48 + 157.48 + 60.96 + 60.96 + (5.985 * 10) + 30.48
 @event.start
 def setup():
     cyberpi.display.show_label("A = GO", 16, 0, 0, 0)
@@ -36,20 +36,28 @@ def main():
     
     time.sleep(1.00)
     # Start the Run herel
+
     go_straight(23.496, 40)
     turn(90)
-    line_follow_distance(87.425)
-    turn(74.4)
-    go_straight(160.295, 40)
-    turn(29.4)
-    line_follow_distance(dist_1)
-    score_puck(-90, -90)
-    line_follow_distance(dist_2)
-    turn(180)
-    line_follow_distance(30.48)
-    score_puck(90, 90)
-    go_straight(172.72, 90)
-    score_puck(0,0)
+    line_follow_distance(loop_dist)
+    turn(-90)
+    # score_puck(-90, -90)
+
+    # Previous Methodology for running the Course. 
+    # go_straight(23.496, 40)
+    # turn(90)
+    # line_follow_distance(87.425)
+    # turn(90) # 74.4
+    # go_straight(150.295, 40)
+    # turn(29.4)
+    # line_follow_distance(dist_1)
+    # # score_puck(-90, -90)
+    # # line_follow_distance(dist_2)
+    # # turn(180)
+    # # line_follow_distance(30.48)
+    # # score_puck(90, 90)
+    # # go_straight(172.72, 90)
+    # # score_puck(0,0)
 
 
 # STOP ALL FUNCTION

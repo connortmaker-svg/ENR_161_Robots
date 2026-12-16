@@ -420,7 +420,7 @@ def score_puck(speed, motor_deg):
 ```
 
 
-# 3.3 | Personal Time Spent on Project for Week 2
+# 3.3 | Personal Time Spent on Project for Week 3
 
 | Date | Hours Spent | What was done |
 | --- | --- | --- |
@@ -449,5 +449,180 @@ Answer(s): Currently it has been purley over discord with communication. The wor
 
 Answer(s): Current Expectations are to have the entire game done for maximum points. Currently just rigours testing is needed.
 
-| 12/10 | 2 hours | During class; attempted PID loop control and trying to figrue out what can be done to attempt a run.
-| 12/10 | 1.5 hours | Finally figured out PID loop for the GYRO, applied and tested; Working on fixing the scoring of the puck. 
+
+# 4.0 | Final Week 4
+
+Currently this is the following plan to score all 5 pucks; 
+
+Follow the lines around the track until the first red puck is equipped; then the robot turns and beelines for the other half of the field and hop back on the line. Drive on the line with line following until the robot collects the second red puck. The robot becomes parrellel with the goal, then executes the score goal function to deposit the two red pucks into the goal.
+![Figure 2](<Photos for Notebook\Collect_red.png>)
+
+Once those are scored the robot then drives around most of the course and collects both blue pucks; when it has ahold of the second blue puck it turns around to line up for the score puck function then it wil deposit both of the blue pucks into the respective goal. Upon the completion and return to line from the score puck function the robot will turn 180 degrees and just drive straight until the black puck is scored into the opposite goal. 
+![Figure 3](<Photos for Notebook\Collect_blue.png>)
+
+This run on a theory level full functions and scores all the pucks for maximum points (22), however the real world result differd enough that the entire plan was literally taken of course. 
+
+# 4.1 | Code contributions
+
+Created a seperate fucntion within the program that once the robot is lined up with the goal, it will turn into it, wait until the gate is open, then socre the puck and reverse out of the goal area and hop back on the line.
+
+``` python
+def score_puck(turn_1, turn_2):
+    # Turn into the goal scoring
+    if turn_1 != 0:
+        turn(turn_1)
+
+    go_straight(APPROACH_DIST, 40)
+
+    # wait until the gate is open
+    open_count = 0
+    while open_count < 3:
+        if mbuild.ultrasonic2.get(1) > DIST_FROM_GOAL:
+            open_count += 1
+        else:
+            open_count = 0
+        time.sleep(0.05)
+
+    # # Drive into and away from goal
+    go_straight(15, 40)
+    # Delay
+    time.sleep(0.1)
+    go_straight(-15, 40)
+
+    # Turn around
+    turn(180)
+
+    # Go back to line
+    go_straight(APPROACH_DIST, 40)
+
+    # Turn onto line.
+    if turn_2 != 0:
+        turn(turn_2) 
+```
+
+I attempted a test to see if the robot line following distance was incorrect, it was with the robot leaving about 1 meter of space behind on the line where it was supposed to be after running the length of the line follow. A lot of time was spent in measuring and trial and error to get the robot to behave as intended. 
+
+``` python
+
+    go_straight(23.496, 40)
+    turn(90)
+    line_follow_distance(loop_dist)
+    turn(-90)
+    # score_puck(-90, -90)
+
+    # Previous Methodology for running the Course. 
+    # go_straight(23.496, 40)
+    # turn(90)
+    # line_follow_distance(87.425)
+    # turn(90) # 74.4
+    # go_straight(150.295, 40)
+    # turn(29.4)
+    # line_follow_distance(dist_1)
+    # # score_puck(-90, -90)
+    # # line_follow_distance(dist_2)
+    # # turn(180)
+    # # line_follow_distance(30.48)
+    # # score_puck(90, 90)
+    # # go_straight(172.72, 90)
+    # # score_puck(0,0)
+
+```
+
+The Turn function is now fully equipped with a PID loop so that the robot will turn to a desired angle within .35 of a degree; with most of that error coming from the physical aspects of the robot. 
+
+``` python
+
+def turn(target_angle):
+    # Variables and Tuning parameters
+    kp = 1.2 # proportional gain
+    kd = 0.08 # derivative gain
+    ki = 0.1 # integral gain
+
+    tolerance = 0.35 # how close in degrees the robot needs to be to stop
+    timeout = 4.0 # max time the loop can run before stopping
+
+    # Reset the gyro so the turn starts from 0
+    cyberpi.reset_yaw()
+
+    accumulated_integral = 0.0
+    previous_error = target_angle
+    start_time = time.time() # adding the absolute time that the loop started at
+    previous_time = start_time
+
+    settled_count = 0 # counts how many times in a row the robot is on target
+
+    # Main turning loop
+    while (time.time() - start_time) < timeout:
+        # Get the current time
+        now = time.time()
+        # Set the dt variable of the pid loop to the difference between the current time and last known time
+        dt = now - previous_time
+        # Set the dt variable to 10ms if the time variable is less or equal to zero
+        if dt <= 0:
+            dt = 0.01
+        previous_time = now
+
+        # This is to get the current angle from the gyro (negated to match motor direction)
+        current_angle = -cyberpi.get_yaw()
+        # Main Error calculation, wrapped so it stays between -180 and 180
+        error = (target_angle - current_angle + 180) % 360 - 180    
+
+        # Exiting the while loop when the robot stays within tolerance for 5 checks in a row
+        if abs(error) <= tolerance:
+            settled_count += 1
+            if settled_count >= 5:
+                break
+        else:
+            settled_count = 0
+
+        # This adds the accumulated error over time;
+        # min and max functions prevent the number from growing infinitely large
+        accumulated_integral += error * dt
+        accumulated_integral = max(-30, min(30, accumulated_integral))
+
+        # Calculate how fast the Error is changing over time
+        derivative = (error - previous_error) / dt
+        previous_error = error
+
+        # This is the calculation of the PID
+        # P = kp * error
+        # I = ki * accumulated_integral
+        # D = kd * derivative
+        full_error = (kp * error) + (ki * accumulated_integral) + (kd * derivative)
+
+        # This sets the turning speed bounds
+        speed = max(-MAX_RPM, min(MAX_RPM, full_error))
+
+        # Applying the error to the speed of the motors
+        mbot2.EM_set_speed(speed, "EM1")
+        mbot2.EM_set_speed(speed, "EM2")
+
+        time.sleep(0.01)
+
+    # Stop the motors when exiting the loop
+    mbot2.EM_stop("all")
+```
+
+# 4.2 | Personal Time Spend on project Week 4
+
+| Date | Hours Spent | What was done |
+| --- | --- | --- |
+| 12/10 | 2 hours | During class; attempted PID loop control and trying to figrue out what can be done to attempt a run. |
+| 12/10 | 1.5 hours | Finally figured out PID loop for the GYRO, applied and tested; Working on fixing the scoring of the puck. |
+| 12/14 | 4 hours | Attempted to fully flush out finalized program with the main function; it did not work unforunately due to possible arc calculations? |
+
+
+
+# 4.3 | Reflection Questions
+
+1. How did the competition go? Wheter or not you were successful, what would you have done if you had more time?
+
+Answer(s): Unforunately the competition went bad. The robot and the codebase4 was not in a state that would have successfully scored points; with the exception of 6 points for scoring the black puck, and scoring it "last". If I had more time with this project I would have tried to figure out the root cuase as to why the current logic is not functional so I can apply it.
+
+2. What did you contribute to the final code of the robot? What lessons have you learned about working with programming?
+
+Answer(s):Currently all my contributations for the finalized code has come from myself. I have learned that sometimes going the extreme and trying to troubleshoot the smaller things is a waste of time in the grand scheme of things.
+
+3. What lessons have you learned about how to have a positive team experience?
+
+Answer(s): A Positive team experience can be had within a project when the skills that are required to meet the project parameters are delt out to everyone equally and everyone is able to take 

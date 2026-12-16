@@ -248,35 +248,3 @@ def line_follow_distance(distance):
 
     # Stop the motors when exiting the loop
     mbot2.EM_stop("all")
-
-def score_puck(turn_1, turn_2):
-    # Turn into the goal scoring
-    if turn_1 != 0:
-        turn(turn_1)
-
-    go_straight(APPROACH_DIST, 40)
-
-    # wait until the gate is open
-    open_count = 0
-    while open_count < 3:
-        if mbuild.ultrasonic2.get(1) > DIST_FROM_GOAL:
-            open_count += 1
-        else:
-            open_count = 0
-        time.sleep(0.05)
-
-    # # Drive into and away from goal
-    go_straight(15, 40)
-    # Delay
-    time.sleep(0.1)
-    go_straight(-15, 40)
-
-    # Turn around
-    turn(180)
-
-    # Go back to line
-    go_straight(APPROACH_DIST, 40)
-
-    # Turn onto line.
-    if turn_2 != 0:
-        turn(turn_2) 
